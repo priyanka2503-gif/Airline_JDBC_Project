@@ -1,0 +1,306 @@
+import java.util.Scanner;
+import java.sql.Connection;
+import com.example.utility.DBConnection;
+import com.example.service.flightservice;
+import com.example.service.bookingservice;
+import com.example.exception.bookingnotfoundexception;
+import com.example.exception.databaseException;
+import com.example.exception.flightnotfound;
+import com.example.model.flight;
+import com.example.model.booking;
+import com.example.model.passenger;
+import java.util.List;
+import com.example.Thread.*;
+public class main
+{
+  public static void main(String args[])
+  {
+	  Scanner sc=new Scanner(System.in);
+	  Connection connection;
+      try 
+      {
+          connection = DBConnection.getConnection();
+          if (connection == null) 
+          {
+              System.out.println("Failed to connect to the database.");
+              return;
+          }
+          bookingservice b=new bookingservice();
+          flightservice f1=new flightservice();
+      boolean running=true;
+      while(running)
+      { 	
+    	 
+       System.out.println("Database connected successfully.");
+	  System.out.println("---------------------");
+	  System.out.println("AIRLINE BOOKING SYSTEM");
+	  System.out.println("---------------------");
+	  System.out.println("1.View All Flights");
+	  System.out.println("2.Search Flights by Route ");
+	  System.out.println("3.View Available Flights");
+	  System.out.println("4.Sort Flights by Price");
+	  System.out.println("5.Book Flight ");
+	  System.out.println("6.Cancel Booking");
+	  System.out.println("7.View My Bookings ");
+	  System.out.println("8.View All Confirmed Bookings ");
+	  System.out.println("9.Calculate Total Revenue (Admin)");
+	  System.out.println("10.Test Concurrent Booking ");
+	  System.out.println("11.Exit ");
+	  System.out.println("---------------------");
+	  System.out.println("Enter choice:");
+	  int n=sc.nextInt();
+	  sc.nextLine();
+	  try
+	  {
+	  switch(n)
+	  {
+	  case 1:
+		  List<flight> flights=f1.getAllFlights();
+		  flights.forEach(f->System.out.println(f));
+		  break;
+	  case 2:
+		  System.out.println("Enter source:");
+		  String s=sc.nextLine();
+		  System.out.println("Enter destination:");
+		  String s1=sc.nextLine();
+		  List<flight> flights1=f1.searchByRoute(s,s1);
+		  flights1.forEach(System.out::println);
+		  System.out.println( "Found " + flights1.size() + " flights");
+		  break;
+	  case 3:
+		  List<flight> flights2=f1.getAvailableFlight();
+		  flights2.forEach(f->System.out.println(f));
+		  System.out.println( "Found " + flights2.size() + " flights");
+		  break;
+	  case 4:
+		  List<flight> flights3=f1.sortByPrice();
+		  flights3.forEach(System.out::println);
+		  break;
+		  
+	  case 5:
+		  try 
+		  {
+		      
+		        List<flight> availableFlights = f1.getAvailableFlight();
+		        if (availableFlights.isEmpty()) 
+		        {
+		            System.out.println("No available flights at the moment.");
+		            break;
+		        }
+
+		        availableFlights.forEach(System.out::println);
+		        System.out.println("Total available flights: " + availableFlights.size());
+		        
+		  System.out.println("Enter a flightid:");
+		  String flight_id=sc.nextLine();
+		  
+		  flight flights5=f1.findById(flight_id);
+		  if(flights5==null)
+		  {
+			  System.out.println("flight not found");
+			  break;
+		  }
+		  
+		  String pid = "P" + System.currentTimeMillis();
+		  System.out.println("Enter a name:");
+		  String name=sc.nextLine();
+		  System.out.println("Enter a email:");
+		  String email=sc.nextLine();
+		  System.out.println("Enter a phone:");
+		  String phone=sc.nextLine();
+		  
+		  
+		  passenger p=new passenger(pid,name,email,phone);
+		;
+		  try
+		  {
+			  booking b1=b.createbooking(p,flights5);
+			  System.out.println("================================");
+              System.out.println("BOOKING CONFIRMED");
+              System.out.println("Booking ID: " + b1.getBookingid());
+              System.out.println("Flight: " + b1.getFlight().getflightnumber() + " (" + b1.getFlight().getsource() + " -> " + b1.getFlight().getDestination() + ")");
+              System.out.println("Passenger: " + b1.getPassenger().getname());
+              System.out.println("Price: " + b1.getFlight().getPrice());
+              System.out.println("Status: " + b1.getstatus());
+              System.out.println("================================");
+		  }
+		
+		  catch(flightnotfound e)
+		  {
+			  System.out.println("error"+e.getMessage());
+		  }
+		  catch(databaseException e)
+		  {
+			  System.out.println("booking error"+e.getMessage());
+		  }
+	  } 
+	  catch (Exception e)
+	  {
+	        System.out.println("Unexpected error: " + e.getMessage());
+	    }
+		break;  
+	  case 6:
+		  System.out.println("booking id:");
+		  String bookingid=sc.nextLine();
+		  try
+		  {
+			  booking b2=b.cancelBooking(bookingid);
+			  System.out.println("booking cancel successfully"+b2.getBookingid());
+			  System.out.println("====================");
+			  System.out.println("seat released");
+			  System.out.println("====================");
+		  }
+		  catch(bookingnotfoundexception e)
+		  {
+			  System.out.println("booking canceled"+e.getMessage());
+		  }
+		  catch(databaseException e)
+		  {
+			 System.out.println("error"+e.getMessage()); 
+		  }
+		  break;
+	  case 7:
+		  System.out.println("Enter a Passenger ID:");
+		  String passengerid=sc.nextLine();
+		  List<booking> Booking=b.getbookingsByPassenger(passengerid);
+		  Booking.forEach(b1 -> { 
+			    System.out.println(b1.getBookingid() + " - " +  
+			                       b1.getFlight().getflightnumber() + " - " +  
+			                       b1.getstatus()); 
+			});
+		 break;
+	  case 8:
+		 try {
+		        List<booking> confirmed = b.getAllConfirmedBookings();
+
+		        System.out.println("===== CONFIRMED BOOKINGS =====");
+
+		        confirmed.forEach(bk -> {
+		            System.out.println(
+		                "Booking ID: " + bk.getBookingid() +
+		                " | Flight: " + bk.getFlight().getflightnumber() +
+		                " | Passenger: " + bk.getPassenger().getname() +
+		                " | Status: " + bk.getstatus()
+		            );
+		        });
+
+		        System.out.println("------------------------------");
+		        System.out.println("Total Confirmed Bookings: " + confirmed.size());
+		        System.out.println("------------------------------");
+
+		    } 
+		 catch (databaseException e) 
+		 {
+		        System.out.println("Error loading confirmed bookings: " + e.getMessage());
+		   }
+		    break;
+	  case 9:
+		  try
+		  {
+			  Double totalRevenue = b.calculateTotalRevenue();
+			  List<booking> b4=b.getAllConfirmedBookings();
+			  int totalbooking=b4.size();
+				  System.out.println("================");
+				  System.out.println("REVENUE REPORT");
+				  System.out.println("================");
+				  System.out.println("Total Revenue:"+totalRevenue);
+				  System.out.println("Total booking:"+totalbooking);
+		  }
+		  catch(databaseException e)
+		  {
+			  System.out.println("error calculating:"+e.getMessage());
+		  }
+	  case 10:
+
+		    System.out.println("===== CONCURRENT BOOKING TEST =====");
+		    
+		    
+		    List<flight> availableFlights = f1.getAvailableFlight();
+		    availableFlights.forEach(System.out::println);
+
+		    
+		    System.out.print("Enter Flight ID to test: ");
+		    String testFlightId = sc.nextLine();
+
+		    
+		    flight testFlight = f1.findById(testFlightId);
+
+		    if (testFlight == null)
+		    {
+		        System.out.println("Flight not found!");
+		        break;
+		    }
+
+		    
+		    System.out.println("Current Available Seats: " + testFlight.getAvailableseats());
+
+		    
+		    passenger p1 = new passenger("P" + System.currentTimeMillis(), "TestUser1", "t1@test.com", "1111");
+		    passenger p2 = new passenger("P" + System.currentTimeMillis(), "TestUser2", "t2@test.com", "2222");
+		    passenger p3 = new passenger("P" + System.currentTimeMillis(), "TestUser3", "t3@test.com", "3333");
+		    passenger p4 = new passenger("P" + System.currentTimeMillis(), "TestUser4", "t4@test.com", "4444");
+
+		    
+		    BookingThread t1 = new BookingThread(b, p1, testFlight);
+		    BookingThread t2 = new BookingThread(b, p2, testFlight);
+		    BookingThread t3 = new BookingThread(b, p3, testFlight);
+		    BookingThread t4 = new BookingThread(b, p4, testFlight);
+
+		    System.out.println("Starting concurrent booking threads...");
+		    
+		    
+		    t1.start();
+		    t2.start();
+		    t3.start();
+		    t4.start();
+
+		    try {
+		        
+		        t1.join();
+		        t2.join();
+		        t3.join();
+		        t4.join();
+		    } 
+		    catch (InterruptedException e)
+		    {
+		        System.out.println("Thread interruption: " + e.getMessage());
+		    }
+
+		    
+		    flight updatedFlight = f1.findById(testFlightId);
+
+		    
+		    System.out.println("==================================");
+		    System.out.println("Concurrent Booking Test Completed");
+		    System.out.println("Final Available Seats: " + updatedFlight.getAvailableseats());
+		    System.out.println("==================================");
+
+		    break;
+	  case 11:
+		  System.out.println("====================");
+		  System.out.println("GOODBYE AIRLINE");
+		  System.out.println("====================");
+          DBConnection.close();
+		  
+	  }
+	  }
+	  catch (Exception e) 
+	  {
+          System.out.println("ERROR: " + e.getMessage());
+	  }
+      }
+      
+      }
+	  catch (Exception e)
+	  {
+          System.out.println("UNEXPECTED ERROR: " + e.getMessage());
+          e.printStackTrace();
+      } 
+	  finally 
+	  {
+           DBConnection.close();
+	  }
+  }
+}
+
+

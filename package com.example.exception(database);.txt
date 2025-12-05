@@ -1,0 +1,14 @@
+package com.example.exception;
+
+public class databaseException extends Exception 
+{
+	public databaseException(String message)
+	{
+		super(message);
+	}
+	public databaseException(String message,Throwable cause)
+	{
+		super(message,cause);
+	}
+	
+}

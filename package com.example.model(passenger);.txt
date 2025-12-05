@@ -1,0 +1,52 @@
+package com.example.model;
+public class passenger
+{
+    private String Passengerid;
+    private String name;
+    private String email;
+    private String phone;
+
+    public passenger(String Passengerid,String name,String email,String phone)
+    {
+        this.Passengerid=Passengerid;
+        this.name=name;
+        this.email=email;
+        this.phone=phone;
+    }
+    public void setPassengerid(String Passengerid)
+    {
+        this.Passengerid=Passengerid;
+    }
+    public String getPassengerid() {
+        return Passengerid;
+    }
+    public void setname(String name)
+    {
+    	this.name=name;
+    }
+    public String getname()
+    {
+        return name;
+    }
+    public void setemail(String email)
+    {
+        this.email=email;
+    }
+    public String getemail()
+    {
+        return email;
+    }
+    public void setphone(String phone)
+    {
+        this.phone=phone;
+    }
+    public String getphone()
+    {
+        return phone;
+    }
+    public String toString()
+    {
+        return Passengerid+"-"+name+"-"+email+"-"+phone;
+    }
+
+}

@@ -1,0 +1,45 @@
+package com.example.model;
+import java.sql.Timestamp;
+
+public class booking
+{
+    private String bookingid;
+    private passenger Passenger;
+    private flight Flight;
+    private String status;
+    private Timestamp booking_date ; 
+
+
+    public booking(String bookingid,passenger Passenger,flight Flight,String status)
+    {
+        this.bookingid=bookingid;
+        this.Passenger=Passenger;
+        this.Flight=Flight;
+        this.status=status;
+    }
+    public String getBookingid()
+    {
+        return bookingid;
+    }
+    public passenger getPassenger()
+    {
+        return Passenger;
+    }
+    public flight getFlight()
+    {
+        return Flight;
+    }
+
+    public String getstatus()
+    {
+        return status;
+    }
+    public void setStatus(String status)
+    {
+        this.status=status;
+    }
+    public String toString()
+    {
+        return bookingid+"-"+Passenger.getPassengerid()+""+Flight.getflightid()+"-"+Flight.getflightnumber()+"-"+Flight.getsource()+"to"+Flight.getDestination()+status;
+    }
+}

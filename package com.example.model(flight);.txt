@@ -1,0 +1,86 @@
+package com.example.model;
+public class flight
+{
+    private String flightid;
+    private String flightnumber;
+    private String source;
+    private String destination;
+    private Double price;
+    private int totalseats;
+    private int Availableseats;
+
+    public flight(String flightid,String flightnumber,String source,String destination,double price,int totalseats,int availableseats)
+    {
+        this.flightid=flightid;
+        this.flightnumber=flightnumber;
+        this.source=source;
+        this.destination=destination;
+        this.price=price;
+        this.totalseats=totalseats;
+        this.Availableseats=availableseats;
+    }
+   
+    public void setflightid(String flightid)
+    {
+        this.flightid=flightid;
+    }
+    public String getflightid()
+    {
+        return flightid;
+    }
+    public void setflighnumber(String flightnumber)
+    {
+        this.flightnumber=flightnumber;
+    }
+    public String getflightnumber()
+    {
+        return flightnumber;
+    }
+    public void setsource(String source)
+    {
+        this.source=source;
+    }
+    public String getsource()
+    {
+        return source;
+    }
+    public void setdestinationd(String destination)
+    {
+        this.destination=destination;
+    }
+    public String getDestination()
+    {
+        return destination;
+    }
+
+    public void setprice(Double price)
+    {
+        this.price=price;
+    }
+    public Double getPrice()
+    {
+        return price;
+    }
+    public void settotalseats(int totalseats)
+    {
+        this.totalseats=totalseats;
+    }
+    public int getTotalseats()
+    {
+        return totalseats;
+    }
+    public void setAvailableseats(int Availableseats)
+    {
+        this.Availableseats=Availableseats;
+    }
+    public int getAvailableseats()
+    {
+        return Availableseats;
+    }
+
+    public String toString()
+    {
+        return flightid+"-"+flightnumber+"-"+source+"->"+destination+"-"+price+"-"+totalseats+"-"+Availableseats;
+    }
+}
+

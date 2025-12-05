@@ -1,0 +1,45 @@
+package com.example.service;
+import  com.example.DAO.flightdao;
+import com.example.exception.databaseException;
+import java.util.List;
+import java.util.ArrayList;
+import com.example.model.*;
+import com.example.utility.DBConnection;
+
+import java.util.Collections;
+
+public class flightservice 
+{
+	private flightdao Flightdao;
+	public flightservice()
+	{
+		this.Flightdao=new flightdao(DBConnection.getConnection());
+	}
+   	
+    public List<flight> getAllFlights() throws databaseException
+    {
+    	return Flightdao.findAll();
+    }
+    public List<flight> searchByRoute(String source,String Destination) throws databaseException
+    {
+    	return Flightdao.searchByRoute(source, Destination);
+    }
+    public List<flight> sortByPrice() throws databaseException
+    {
+    	return Flightdao.sortByPrice();
+    }
+    public List<flight> getAvailableFlight() throws databaseException
+    {
+    	return Flightdao.findAvailableFlight();
+    }
+    public flight findById(String flightid) throws databaseException
+    {
+    	return Flightdao.findById(flightid);
+    }
+    public List<flight> displayAllFlights() throws databaseException
+    {
+    	List<flight> flights = Flightdao.findAll();
+    	flights.forEach(System.out::println);
+    	return flights;
+    }
+}

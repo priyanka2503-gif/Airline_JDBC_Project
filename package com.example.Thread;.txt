@@ -1,0 +1,42 @@
+package com.example.Thread;
+import com.example.service.*;
+import com.example.model.*;
+import com.example.exception.databaseException;
+import com.example.exception.flightnotfound;
+public class BookingThread extends Thread
+{
+   private bookingservice Bookingservice;
+   private passenger Passenger;
+   private flight Flight;
+   private String name;
+   
+   public BookingThread(bookingservice service,passenger p,flight f)
+   {
+	   this.Bookingservice=service;
+	   this.Passenger=p;
+	   this.Flight=f;
+//	   this.name=name;
+   }
+   public void run()
+   {
+	   String threadname=Thread.currentThread().getName();;
+	   try
+	   {
+		   Thread.sleep(500);
+		   booking b=Bookingservice.createbooking(Passenger,Flight);
+		   System.out.println(threadname+"success"+b.getBookingid());
+	   }
+	   catch(flightnotfound e)
+	   {
+		   System.out.println(threadname+"failed"+e.getMessage());
+	   }
+	   catch(databaseException e)
+	   {
+		   System.out.println(threadname+"databaseerror"+e.getMessage());
+	   }
+	   catch(InterruptedException e)
+	   {
+		   e.printStackTrace();
+	   }
+   }
+}

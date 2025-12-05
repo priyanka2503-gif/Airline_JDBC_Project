@@ -1,0 +1,76 @@
+package com.example.utility;
+import java.sql.Connection;
+import java.util.Properties;
+import java.sql.Driver;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.io.InputStream;
+import java.io.IOException;
+
+public class DBConnection 
+{
+  private  static Connection connection;
+  private  static String DB_URL;
+  private  static String  DB_USERNAME;
+  private  static String  DB_PASSWORD;
+  private  static String DB_DRIVER;
+  
+  private DBConnection(){}
+  static 
+  {
+	  Properties ps=new Properties();
+	  try(InputStream fis = DBConnection.class.getClassLoader().getResourceAsStream("DB.properties"))
+	  {
+		  
+		  if (fis == null)
+		  {
+	            throw new IOException("DB.properties file NOT found in classpath");
+	        }
+		 
+		  ps.load(fis);
+		  DB_URL=ps.getProperty("DB_URL");
+		  DB_USERNAME=ps.getProperty("DB_USERNAME");
+		  DB_PASSWORD=ps.getProperty("DB_PASSWORD");
+		  DB_DRIVER=ps.getProperty("DB_DRIVER");
+		  
+	  }
+	  catch(IOException e)
+	  {
+		  System.err.println("Error loading DB.properties file: " + e.getMessage()); 
+	  }
+  }
+  public static Connection getConnection()
+  {
+	  try
+	  {
+		  if(connection==null||connection.isClosed())
+		  {
+			  Class.forName(DB_DRIVER);
+			  connection=DriverManager.getConnection(DB_URL,DB_USERNAME,DB_PASSWORD);  
+		  }
+	  }
+	  catch(ClassNotFoundException e)
+	  {
+		  System.out.println("PostgreSQL JDBC Driver not found: " + e.getMessage());
+ 
+	  }
+	  catch(SQLException e)
+	  {
+		  System.out.println("sql connection error:"+e.getMessage());
+	  }
+	  return connection;
+  }
+  public static void close()
+  {
+	    if(connection!=null)
+		  {
+			try {
+				connection.close();
+			}
+			catch(SQLException e)
+			{
+				System.err.println(e.getMessage());
+			}
+		  }
+	 }
+}

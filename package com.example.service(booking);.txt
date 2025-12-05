@@ -1,0 +1,171 @@
+package com.example.service;
+import com.example.DAO.passengerdao;
+import com.example.DAO.bookingdao;
+import com.example.DAO.flightdao;
+import java.sql.Connection;
+import com.example.utility.*;
+import com.example.model.booking;
+import com.example.model.flight;
+import com.example.model.passenger;
+import com.example.exception.*;
+import com.example.exception.databaseException;
+import java.sql.SQLException;
+import java.util.List;
+
+public class bookingservice 
+{
+    private bookingdao Bookingdao;
+    private passengerdao Passengerdao;
+    private flightdao Flightdao;
+    private Connection connection;
+  
+    public bookingservice() throws SQLException
+    {
+    	this.connection = DBConnection.getConnection();
+
+    	this.Bookingdao = new bookingdao(connection);
+        this.Passengerdao = new passengerdao(connection);
+        this.Flightdao = new flightdao(connection);
+    	
+    }
+    	public booking createbooking(passenger Passenger, flight Flight) throws flightnotfound, databaseException 
+    	{
+
+    	    try {
+    	        connection.setAutoCommit(false);
+    	        flight lockedFlight = Flightdao.findByIdForUpdate(Flight.getflightid());
+    	        if (lockedFlight == null) {
+    	            connection.rollback();
+    	            throw new databaseException("Flight not found: " + Flight.getflightid());
+    	        }
+
+    	        
+    	        if (lockedFlight.getAvailableseats() <= 0) {
+    	            connection.rollback();
+    	            throw new flightnotfound("Flight is full");
+    	        }
+
+    	       
+    	        boolean exists = Passengerdao.existsById(Passenger.getPassengerid());
+    	        if (!exists) {
+    	            Passengerdao.insertpassenger(Passenger);
+    	        }
+
+    	        
+    	        String bookingId = "BK" + System.currentTimeMillis();
+    	        booking Booking = new booking(
+    	                bookingId,
+    	                Passenger,  
+    	                lockedFlight,        
+    	                "CONFIRMED"
+    	        );
+
+    	        Bookingdao.insertbooking(Booking);
+
+    	       
+    	        int newSeats = lockedFlight.getAvailableseats() - 1;
+    	        Flightdao.updateAvailableSeats(lockedFlight.getflightid(),newSeats);
+
+    	       
+    	        connection.commit();
+
+    	        
+    	        return Booking;
+
+    	    } catch (SQLException e) 
+    	    { 
+    	        try 
+    	        {
+    	            connection.rollback();
+    	        } 
+    	        catch (SQLException ex) {
+    	        	
+    	        }
+    	        throw new databaseException("Booking failed", e); 
+    	    } 
+    	    finally
+    	    {    
+    	        try
+    	        {
+    	            connection.setAutoCommit(true);
+    	        } 
+    	        catch (SQLException ex)
+    	        {
+    	            
+    	        }
+    	    }
+    	}
+    	
+    	public booking cancelBooking(String bookingid) throws bookingnotfoundexception,databaseException
+    	{
+    	    try
+    	    {
+    	    	connection.setAutoCommit(false);
+    	    	booking existbook=Bookingdao.findById(bookingid);
+    	    	if(existbook==null)
+    	    	{
+    	    		connection.rollback();
+    	    		throw new bookingnotfoundexception("booking not found:"+bookingid);
+    	    	}
+    	    	Bookingdao.updateStatus(bookingid,"CANCELLED");
+    	    
+    	    flight flightObj = existbook.getFlight();
+            int currentSeats = flightObj.getAvailableseats();
+            Flightdao.updateAvailableSeats(flightObj.getflightid(), currentSeats + 1);
+
+           
+            connection.commit();
+            
+            existbook.setStatus("CANCELLED");
+            return existbook;
+    	    }
+       
+    	catch (SQLException e)
+        {
+            try 
+            {
+                connection.rollback(); 
+            } 
+            catch (SQLException ex) 
+            {
+                
+            }
+            throw new databaseException("Cancelling booking failed", e);
+
+        }
+        finally 
+        {
+            try 
+            {
+                connection.setAutoCommit(true); 
+            } 
+            catch (SQLException e)
+            {
+               
+            }
+        }
+    }
+    public List<booking> getbookingsByPassenger(String passengerid) throws databaseException
+    {
+    	List<booking> bookpassenger=Bookingdao.findByPassengerId(passengerid);
+    	return bookpassenger;
+    }
+    public List<booking> getAllConfirmedBookings() throws databaseException
+    {
+    	List<booking> confirmedbook=Bookingdao.findAllConfirmed();
+    	return confirmedbook;
+    }
+    public Double calculateTotalRevenue() throws databaseException
+    {
+    	Double sum=Bookingdao.calculateTotalRevenue();
+    	return sum;
+    }
+    public void displaybookings(List<booking> Booking)
+    {
+    	Booking.forEach(b->System.out.println(b.getBookingid()+"-"+b.getFlight().getflightnumber()+"-"+b.getstatus()));
+    }
+}    	
+    
+
+
+   

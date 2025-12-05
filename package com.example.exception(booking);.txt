@@ -1,0 +1,9 @@
+package com.example.exception;
+public class bookingnotfoundexception extends Exception
+
+{
+    public bookingnotfoundexception(String bookingId)
+    {
+    super("Booking " + bookingId + " not found");
+    }
+}

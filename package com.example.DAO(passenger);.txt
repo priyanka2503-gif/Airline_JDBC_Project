@@ -1,0 +1,121 @@
+package com.example.DAO;
+import java.sql.Connection;
+
+import com.example.*;
+import com.example.exception.databaseException;
+import com.example.model.flight;
+import com.example.model.passenger;
+import com.example.utility.DBConnection;
+
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.ResultSet;
+import java.util.*;
+
+
+
+public class passengerdao 
+{
+    private Connection connection=null;
+    public passengerdao(Connection connection)
+    {
+  	  this.connection= connection; 
+    }
+    
+    public void insertpassenger(passenger Passenger) throws databaseException
+    {
+  	  String sql="INSERT INTO passengers(passenger_id, name, email, phone)"
+  			     +"VALUES(?, ?, ?, ?)";
+  	  try(PreparedStatement st=connection.prepareStatement(sql)){
+  		st.setString(1, Passenger.getPassengerid());
+        st.setString(2, Passenger.getname());
+        st.setString(3, Passenger.getemail());
+        st.setString(4, Passenger.getphone());
+  		   
+  		     st.executeUpdate();
+  	  }
+  	  catch(SQLException e)
+  	  {
+  		  throw new  databaseException("Error"+e);
+  	  }
+    }
+
+    public passenger findById(String Passengerid) throws databaseException
+	  {
+		  String sq="SELECT*FROM passengers WHERE Passenger_id=?";
+		  
+		  try(PreparedStatement p=connection.prepareStatement(sq)){
+		      p.setString(1,Passengerid);
+		      try(ResultSet rs=p.executeQuery())
+		       {
+		         if(rs.next())
+		         {
+			        System.out.println("flight id is found");
+			        String s=rs.getString("Passenger_id");
+			        String name = rs.getString("name");
+                    String mail = rs.getString("email");
+                    String phone = rs.getString("phone");
+              
+			        return new passenger(Passengerid,name,mail,phone);
+		         }
+			  return null;
+		     }
+		      
+		  }
+		  catch (SQLException e) {
+		        throw new databaseException("Error fetching passenger by id", e);
+		    }
+	}
+    
+    public List<passenger>findAll() throws databaseException
+	  {
+		  String sq="SELECT*FROM  passengers";
+		  ArrayList<passenger> l1=new ArrayList<>();
+		  try(PreparedStatement p=connection.prepareStatement(sq);
+		      ResultSet rs=p.executeQuery())
+		      {
+		       
+		         while(rs.next())
+		         {
+			        System.out.println("flight id is found");
+			        String s=rs.getString("Passenger_id");
+			        String name = rs.getString("name");
+                  String mail = rs.getString("emain");
+                  String phone = rs.getString("phone");
+            
+                  passenger f=new passenger(s,name,mail,phone);
+                  l1.add(f);
+//                  return l;
+    		      }
+		         return l1;
+		       }
+		    catch (SQLException e)
+		    {
+		        throw new databaseException("Error fetching passenger by id"+ e);
+		     }
+	}
+    public boolean existsById(String passengerid) throws databaseException
+    {
+    	String s1="SELECT COUNT(*) FROM passengers WHERE passenger_id=?";
+    	try(PreparedStatement st=connection.prepareStatement(s1))
+    	{
+    			st.setString(1,passengerid);
+    			try(ResultSet rs=st.executeQuery())
+    	        {
+    		      if(rs.next())
+    		      {
+    			  int count=rs.getInt(1);
+    			  return count>0;
+    		      }
+    	        }
+    	}
+    	catch(SQLException e)
+    	{
+    		throw new databaseException("errror"+e);
+    	}
+    	return false;
+    }
+}	  
+
+
+

@@ -1,0 +1,10 @@
+package com.example.exception;
+public class flightnotfound extends Exception
+{
+    public flightnotfound(String flightNumber)
+    {
+    	
+       super("Flight " + flightNumber + " is full");
+    }
+}
+

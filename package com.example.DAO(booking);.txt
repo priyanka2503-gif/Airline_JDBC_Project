@@ -1,0 +1,232 @@
+package com.example.DAO;
+import java.sql.Connection;
+import com.example.model.flight;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.ResultSet;
+import com.example.exception.databaseException;
+import com.example.model.booking;
+import com.example.model.passenger;
+import com.example.utility.DBConnection;
+import java.util.List;
+import java.util.ArrayList;
+
+public class bookingdao
+{
+	private Connection connection;
+     public bookingdao(Connection connection)
+     {
+    	 this.connection=connection;
+    	 
+     }
+     
+     public void insertbooking(booking Booking) throws databaseException
+     {
+    	      
+   	  String sql="INSERT INTO bookings(booking_id, passenger_id, flight_id, book_status)"
+   			     +"VALUES(?, ?, ?, ?)";
+   	  try(PreparedStatement st=connection.prepareStatement(sql))
+   	  {
+   		st.setString(1,  Booking.getBookingid());
+         st.setString(2, Booking.getPassenger().getPassengerid());
+         st.setString(3, Booking.getFlight().getflightid());
+         st.setString(4, Booking.getstatus());
+   		   
+   		     st.executeUpdate();
+   	  }
+   	  catch(SQLException e)
+   	  {
+   		  throw new  databaseException("Error"+e);
+   	  }
+    }
+   	
+     public booking findById(String bookingid) throws databaseException
+     {
+    	 String s1="SELECT b.booking_id, b.book_status, b.booking_date, \r\n"
+    	 		+ "p.passenger_id, p.name, p.email, p.phone, \r\n"
+    	 		+ "f.flight_id, f.flight_number, f.source, f.destination, \r\n"
+    	 		+ "f.price, f.total_seats, f.available_seats \r\n"
+    	 		+ "FROM bookings b \r\n"
+    	 		+ "JOIN passengers p ON b.passenger_id = p.passenger_id \r\n"
+    	 		+ "JOIN flights f ON b.flight_id = f.flight_id \r\n"
+    	 		+ "WHERE b.booking_id = ?";
+    	 try (PreparedStatement st = connection.prepareStatement(s1)) {
+    	        st.setString(1, bookingid);
+
+    	        try (ResultSet rs = st.executeQuery()) {
+    	            if (rs.next()) {
+
+    	                passenger Passenger = new passenger(
+    	                    rs.getString("passenger_id"),
+    	                    rs.getString("name"),
+    	                    rs.getString("email"),
+    	                    rs.getString("phone")
+    	                );
+
+    	                flight Flight = new flight(
+    	                    rs.getString("flight_id"),
+    	                    rs.getString("flight_number"),
+    	                    rs.getString("source"),
+    	                    rs.getString("destination"),
+    	                    rs.getDouble("price"),
+    	                    rs.getInt("total_seats"),
+    	                    rs.getInt("available_seats")
+    	                );
+
+    	                booking Booking = new booking(
+    	                    rs.getString("booking_id"),
+    	                    Passenger,
+    	                    Flight,
+    	                    rs.getString("book_status")
+    	                );
+
+    	                return Booking;
+    	            }
+    	        }
+
+    	    } catch (SQLException e) {
+    	        throw new databaseException("Error finding booking by ID", e);
+    	    }
+
+    	    return null;
+     }
+     
+     public List<booking>findByPassengerId(String Passengerid) throws databaseException
+     {
+    	 ArrayList<booking> b1=new ArrayList<>();
+    	String sql="SELECT b.booking_id, b.book_status, b.booking_date, \r\n"
+    			+ "p.passenger_id, p.name, p.email, p.phone, \r\n"
+    			+ "f.flight_id, f.flight_number, f.source, f.destination, f.price, f.total_seats, f.available_seats \r\n"
+    			+ "FROM bookings b \r\n"
+    			+ "JOIN passengers p ON b.passenger_id = p.passenger_id \r\n"
+    			+ "JOIN flights f ON b.flight_id = f.flight_id \r\n"
+    			+ "WHERE b.passenger_id = ?" ;
+    	try(PreparedStatement st=connection.prepareStatement(sql))
+    	{
+    		st.setString(1, Passengerid);
+    		try(ResultSet rs=st.executeQuery())
+    		{
+    			while(rs.next())
+    			{
+    				passenger passenger = new passenger(
+    	                    rs.getString("passenger_id"),
+    	                    rs.getString("name"),
+    	                    rs.getString("email"),
+    	                    rs.getString("phone")
+    	                );
+
+    	                flight Flight = new flight(
+    	                    rs.getString("flight_id"),
+    	                    rs.getString("flight_number"),
+    	                    rs.getString("source"),
+    	                    rs.getString("destination"),
+    	                    rs.getDouble("price"),
+    	                    rs.getInt("total_seats"),
+    	                    rs.getInt("available_seats")
+    	                );
+
+    	                booking Booking = new booking(
+    	                    rs.getString("booking_id"),
+    	                    passenger,
+    	                    Flight,
+    	                    rs.getString("book_status")
+    	                );
+    	                b1.add(Booking);
+    			}
+    		}
+    	}
+    	catch(SQLException e)
+    	{
+    		throw new databaseException("error"+e);
+    	}
+    	return b1;
+     }
+     public void updateStatus(String bookingid,String status) throws databaseException
+     {
+    	 String s1="UPDATE bookings SET book_status=? WHERE booking_id=?";
+    	 try(PreparedStatement st=connection.prepareStatement(s1))
+    	 {
+    		 st.setString(1, status);
+    		 st.setString(2,bookingid);
+    		 
+    		st.executeUpdate();
+    	 }
+    	 catch(SQLException e)
+    	 {
+    		 throw new databaseException("status not update"+e);
+    	 }
+     }
+     
+     public List<booking> findAllConfirmed() throws databaseException
+     {
+    	 List<booking> b1=new ArrayList<>();
+    	 String s1="SELECT b.booking_id, b.book_status, b.booking_date, \r\n"
+    	 		+ "p.passenger_id, p.name, p.email, p.phone, \r\n"
+    	 		+ "f.flight_id, f.flight_number, f.source, f.destination, f.price, f.total_seats, f.available_seats \r\n"
+    	 		+ "FROM bookings b \r\n"
+    	 		+ "JOIN passengers p ON b.passenger_id = p.passenger_id \r\n"
+    	 		+ "JOIN flights f ON b.flight_id = f.flight_id \r\n"
+    	 		+ "WHERE b.book_status = 'CONFIRMED'";
+    	 
+    	 try(PreparedStatement prs=connection.prepareStatement(s1))
+    	 {
+    		 try(ResultSet rs=prs.executeQuery())
+    		 {
+    			 while(rs.next())
+    			 {
+    				 passenger passenger = new passenger(
+     	                    rs.getString("passenger_id"),
+     	                    rs.getString("name"),
+     	                    rs.getString("email"),
+     	                    rs.getString("phone")
+     	                );
+
+     	                flight Flight = new flight(
+     	                    rs.getString("flight_id"),
+     	                    rs.getString("flight_number"),
+     	                    rs.getString("source"),
+     	                    rs.getString("destination"),
+     	                    rs.getDouble("price"),
+     	                    rs.getInt("total_seats"),
+     	                    rs.getInt("available_seats")
+     	                );
+
+     	                booking Booking = new booking(
+     	                    rs.getString("booking_id"),
+     	                    passenger,
+     	                    Flight,
+     	                    rs.getString("book_status")
+     	                );
+     	                b1.add(Booking);
+    			 }    			 
+    		 }
+    	 }
+    	 catch(SQLException e)
+    	 {
+    		 throw new databaseException("not confirmed"+e);
+    	 }
+    	 return b1;
+     }
+     
+     public Double calculateTotalRevenue() throws databaseException
+     {
+    	 String s1="SELECT SUM(f.price)  \r\n"
+    	 		+ "FROM bookings b  \r\n"
+    	 		+ "JOIN flights f ON b.flight_id = f.flight_id  \r\n"
+    	 		+ "WHERE b.book_status = 'CONFIRMED'";
+    	 try(PreparedStatement p1=connection.prepareStatement(s1))
+    	 {
+    		 ResultSet rs=p1.executeQuery();
+    		 if(rs.next())
+    		 {
+    			 Double d1=rs.getDouble(1);
+    			 return d1;
+    		 }
+    	 }
+    	 catch(SQLException e)
+    	 {
+    		 throw new databaseException("error in total revenue"+e);
+    	 }
+    	 return 0.0;
+     }
+}
